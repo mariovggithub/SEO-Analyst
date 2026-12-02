@@ -1,25 +1,41 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { Head, Link, usePoll } from '@inertiajs/vue3';
-import { ArrowLeft, Download, Globe } from '@lucide/vue';
+import { ArrowLeft, ChevronDown, Download, FileCheck2, FileText, Globe } from '@lucide/vue';
 import AuditStatusBadge from '@/components/audits/AuditStatusBadge.vue';
+import ImprovementSuggestions from '@/components/audits/ImprovementSuggestions.vue';
 import OnPageTab from '@/components/audits/OnPageTab.vue';
 import PerformanceTab from '@/components/audits/PerformanceTab.vue';
 import ScoreGauge from '@/components/audits/ScoreGauge.vue';
 import TechStackTab from '@/components/audits/TechStackTab.vue';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import audits from '@/routes/audits';
 import type {
     Audit,
     AuditResults,
+    AuditSuggestion,
     OnPageSummary,
     PerformanceSummary,
     TechStackSummary,
 } from '@/types/audit';
 
-const props = defineProps<{
-    audit: Audit;
-    results: AuditResults;
-}>();
+const props = withDefaults(
+    defineProps<{
+        audit: Audit;
+        results: AuditResults;
+        suggestions?: AuditSuggestion[];
+    }>(),
+    {
+        suggestions: () => [],
+    },
+);
 
 defineOptions({
     layout: {
@@ -44,7 +60,7 @@ const isProcessing = computed(
         props.audit.status === 'processing',
 );
 
-usePoll(3000, { only: ['audit', 'results'] });
+usePoll(3000, { only: ['audit', 'results', 'suggestions'] });
 </script>
 
 <template>
@@ -86,14 +102,50 @@ usePoll(3000, { only: ['audit', 'results'] });
 
             <div v-if="audit.status === 'completed'" class="flex items-center gap-3">
                 <ScoreGauge :score="audit.overall_score ?? 0" :size="80" />
-                <a
-                    :href="audits.pdf.url(audit)"
-                    target="_blank"
-                    class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
-                >
-                    <Download class="h-4 w-4" />
-                    Export PDF
-                </a>
+                <DropdownMenu>
+                    <DropdownMenuTrigger as-child>
+                        <button
+                            type="button"
+                            class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors"
+                        >
+                            <Download class="h-4 w-4" />
+                            Export PDF
+                            <ChevronDown class="h-4 w-4 opacity-80" />
+                        </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" class="w-64">
+                        <DropdownMenuLabel>Select PDF Version</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem as-child>
+                            <a
+                                :href="audits.pdf.url(audit, { query: { version: 'client' } })"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex cursor-pointer items-start gap-2.5"
+                            >
+                                <FileText class="mt-0.5 h-4 w-4 shrink-0" />
+                                <div class="flex flex-col">
+                                    <span class="font-medium">Client Report</span>
+                                    <span class="text-muted-foreground text-xs">Executive report without action suggestions</span>
+                                </div>
+                            </a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem as-child>
+                            <a
+                                :href="audits.pdf.url(audit, { query: { version: 'internal' } })"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="flex cursor-pointer items-start gap-2.5"
+                            >
+                                <FileCheck2 class="mt-0.5 h-4 w-4 shrink-0" />
+                                <div class="flex flex-col">
+                                    <span class="font-medium">Internal Report</span>
+                                    <span class="text-muted-foreground text-xs">Includes step-by-step improvement suggestions</span>
+                                </div>
+                            </a>
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
         </div>
 
@@ -144,6 +196,12 @@ usePoll(3000, { only: ['audit', 'results'] });
             <OnPageTab
                 v-if="activeTab === 'on_page' && results.on_page"
                 :summary="results.on_page.summary as OnPageSummary"
+            />
+
+            <!-- Improvement Suggestions Section -->
+            <ImprovementSuggestions
+                v-if="suggestions.length > 0"
+                :suggestions="suggestions"
             />
         </template>
 

@@ -120,7 +120,27 @@ it('renders a structured executive report for a completed audit', function () {
         ->assertSee('Core Web Vitals Benchmark')
         ->assertSee('Eliminate render-blocking resources')
         ->assertSee('Acme Dental Studio')
-        ->assertSee('Tailwind CSS');
+        ->assertSee('Tailwind CSS')
+        ->assertDontSee('Improvement Suggestions &amp; Action Plan', false);
+
+    $internalResponse = $testCase->get(route('audits.pdf', ['audit' => $audit, 'version' => 'internal', 'format' => 'html']));
+
+    $internalResponse->assertOk()
+        ->assertSee('Internal (Action Plan)')
+        ->assertSee('Improvement Suggestions &amp; Action Plan', false)
+        ->assertSee('Improve Mobile &amp; Desktop Page Speed', false)
+        ->assertSee('Accelerate LCP &amp; Initial Render (FCP)', false)
+        ->assertSee('Optimize Title Tag &amp; Meta Description', false)
+        ->assertSee('Upgrade CDN, Security &amp; Analytics Infrastructure', false);
+
+    $showResponse = $testCase->get(route('audits.show', $audit));
+
+    $showResponse->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Audits/Show')
+            ->has('suggestions')
+            ->where('suggestions.0.step', 1)
+        );
 });
 
 it('forbids viewing a report owned by another user', function () {

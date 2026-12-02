@@ -174,3 +174,13 @@ export type AuditResultItem = {
 };
 
 export type AuditResults = Record<string, AuditResultItem>;
+
+export type AuditSuggestion = {
+    step: number;
+    priority: 'high' | 'medium' | 'low';
+    category: string;
+    title: string;
+    current: string;
+    steps: string[];
+    impact: string;
+};

@@ -6,6 +6,7 @@ use App\Enums\AuditStatus;
 use App\Http\Requests\StoreAuditRequest;
 use App\Jobs\RunSeoAuditJob;
 use App\Models\Audit;
+use App\Support\AuditReportPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
@@ -82,6 +83,11 @@ class AuditController extends Controller
                 'summary' => $r->summary,
             ]);
 
+        $summaryResults = $results->map(fn (array $item) => $item['summary']);
+        $suggestions = $audit->status === AuditStatus::Completed
+            ? AuditReportPresenter::make($audit, $summaryResults)->suggestions
+            : [];
+
         return Inertia::render('Audits/Show', [
             'audit' => [
                 'id' => $audit->id,
@@ -95,6 +101,7 @@ class AuditController extends Controller
                 'created_at_full' => $audit->created_at->toDateTimeString(),
             ],
             'results' => $results,
+            'suggestions' => $suggestions,
         ]);
     }
 

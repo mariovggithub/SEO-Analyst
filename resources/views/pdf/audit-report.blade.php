@@ -1,5 +1,7 @@
 @php
     $report ??= \App\Support\AuditReportPresenter::make($audit, $results);
+    $includeSuggestions = (bool) ($includeSuggestions ?? false);
+    $version = $version ?? ($includeSuggestions ? 'internal' : 'client');
     $perf = $report->performance;
     $onPage = $report->onPage;
     $tech = $report->techStack;
@@ -1091,6 +1093,120 @@
             background: var(--surface-subtle);
         }
 
+        /* Improvement Suggestions (Internal) */
+        .suggestion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .suggestion-card {
+            border: 1px solid var(--border-subtle);
+            border-left-width: 3px;
+            border-radius: 8px;
+            padding: 10px 12px;
+            background: var(--surface-card);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .suggestion-high { border-left-color: var(--fail-accent); }
+        .suggestion-medium { border-left-color: var(--warn-accent); }
+        .suggestion-low { border-left-color: var(--brand); }
+
+        .suggestion-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .suggestion-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--ink-primary);
+            color: #ffffff;
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+
+        .suggestion-title {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--ink-primary);
+        }
+
+        .suggestion-badges {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .suggestion-current {
+            font-size: 8.5px;
+            color: var(--ink-muted);
+            margin-bottom: 6px;
+        }
+
+        .suggestion-steps {
+            margin: 0 0 6px 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .suggestion-steps li {
+            font-size: 9px;
+            color: var(--ink-secondary);
+            line-height: 1.42;
+        }
+
+        .suggestion-impact {
+            font-size: 8.5px;
+            color: var(--brand-dark);
+            background: var(--brand-soft);
+            border: 1px solid var(--brand-border);
+            border-radius: 5px;
+            padding: 4px 8px;
+        }
+
+        .version-switch {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            overflow: hidden;
+            font-size: 11px;
+        }
+
+        .version-switch a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 6px 10px;
+            font-weight: 500;
+        }
+
+        .version-switch a.active {
+            background: #1e293b;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
         /* Footer */
         .report-footer {
             margin-top: 22px;
@@ -1138,9 +1254,13 @@
                 <path d="m19 9-5 5-4-4-3 3" />
             </svg>
             <span>SEO Analyst</span>
-            <span class="toolbar-sub">&bull; Executive Report Preview ({{ $audit->domain }})</span>
+            <span class="toolbar-sub">&bull; {{ $includeSuggestions ? 'Internal Report Preview' : 'Client Report Preview' }} ({{ $audit->domain }})</span>
         </div>
         <div class="toolbar-actions">
+            <div class="version-switch" aria-label="Report version">
+                <a href="{{ route('audits.pdf', ['audit' => $audit, 'version' => 'client', 'format' => request()->query('format')]) }}" class="{{ ! $includeSuggestions ? 'active' : '' }}">Client</a>
+                <a href="{{ route('audits.pdf', ['audit' => $audit, 'version' => 'internal', 'format' => request()->query('format')]) }}" class="{{ $includeSuggestions ? 'active' : '' }}">Internal</a>
+            </div>
             <a href="{{ route('audits.show', $audit) }}" class="btn-back">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m12 19-7-7 7-7" />
@@ -1189,6 +1309,12 @@
                         <span class="meta-label">Audit Status</span>
                         <span class="meta-value">{{ $audit->status->label() }}</span>
                     </div>
+                    @if($includeSuggestions)
+                        <div class="meta-item">
+                            <span class="meta-label">Report Edition</span>
+                            <span class="meta-value" style="color: var(--brand);">Internal (Action Plan)</span>
+                        </div>
+                    @endif
                 </div>
             </div>
 
@@ -1866,10 +1992,60 @@
             </section>
         @endif
 
+        <!-- Internal Section: Improvement Suggestions & Action Plan -->
+        @if($includeSuggestions && !empty($report->suggestions))
+            @php
+                $suggestionSectionNum = 1
+                    + ($perf ? 1 : 0)
+                    + ($onPage ? 1 : 0)
+                    + (($onPage && (!empty($onPage['schema_markup']) || !empty($onPage['google_business_profile']))) ? 1 : 0)
+                    + ($tech ? 1 : 0);
+            @endphp
+            <section class="section">
+                <div class="section-header">
+                    <div class="section-title-group">
+                        <span class="section-num tabular">{{ str_pad((string) $suggestionSectionNum, 2, '0', STR_PAD_LEFT) }}</span>
+                        <h2 class="section-title">Improvement Suggestions &amp; Action Plan</h2>
+                    </div>
+                    <span class="section-sub">Internal optimization roadmap ordered by score impact</span>
+                </div>
+
+                <div class="suggestion-list">
+                    @foreach($report->suggestions as $suggestion)
+                        @php
+                            $pTone = $suggestion['priority'] === 'high' ? 'fail' : ($suggestion['priority'] === 'medium' ? 'warn' : 'neutral');
+                            $pLabel = $suggestion['priority'] === 'high' ? 'High Impact' : ($suggestion['priority'] === 'medium' ? 'Medium Impact' : 'Quick Win');
+                        @endphp
+                        <div class="suggestion-card suggestion-{{ $suggestion['priority'] }}">
+                            <div class="suggestion-head">
+                                <div class="suggestion-title-wrap">
+                                    <span class="step-badge tabular">Step {{ str_pad((string) $suggestion['step'], 2, '0', STR_PAD_LEFT) }}</span>
+                                    <span class="suggestion-title">{{ $suggestion['title'] }}</span>
+                                </div>
+                                <div class="suggestion-badges">
+                                    <span class="pill pill-neutral">{{ $suggestion['category'] }}</span>
+                                    <span class="pill pill-{{ $pTone }}">{{ $pLabel }}</span>
+                                </div>
+                            </div>
+                            <p class="suggestion-current tabular"><strong>Current:</strong> {{ $suggestion['current'] }}</p>
+                            <ol class="suggestion-steps">
+                                @foreach($suggestion['steps'] as $stepText)
+                                    <li>{{ $stepText }}</li>
+                                @endforeach
+                            </ol>
+                            <div class="suggestion-impact">
+                                <strong>Expected Impact:</strong> {{ $suggestion['impact'] }}
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
         <!-- Footer -->
         <footer class="report-footer">
             <span>Generated by <strong>SEO Analyst</strong> &bull; {{ $audit->domain }}</span>
-            <span class="tabular">{{ now()->format('M d, Y H:i T') }} &bull; Confidential Technical Report</span>
+            <span class="tabular">{{ now()->format('M d, Y H:i T') }} &bull; {{ $includeSuggestions ? 'Internal Optimization Report' : 'Confidential Technical Report' }}</span>
         </footer>
     </main>
 </body>

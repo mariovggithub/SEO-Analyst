@@ -23,10 +23,15 @@ class AuditPdfController extends Controller
             ->keyBy(fn ($r) => $r->category->value)
             ->map(fn ($r) => $r->summary);
 
+        $version = request()->query('version') === 'internal' ? 'internal' : 'client';
+        $includeSuggestions = $version === 'internal';
+
         $html = view('pdf.audit-report', [
             'audit' => $audit,
             'results' => $results,
             'report' => AuditReportPresenter::make($audit, $results),
+            'version' => $version,
+            'includeSuggestions' => $includeSuggestions,
         ])->render();
 
         // In production with Puppeteer / Spatie Browsershot:
@@ -37,9 +42,11 @@ class AuditPdfController extends Controller
                     ->margins(10, 10, 10, 10)
                     ->pdf();
 
+                $filenameSuffix = $includeSuggestions ? '-internal' : '';
+
                 return response($pdf, 200, [
                     'Content-Type' => 'application/pdf',
-                    'Content-Disposition' => "inline; filename=\"seo-report-{$audit->domain}.pdf\"",
+                    'Content-Disposition' => "inline; filename=\"seo-report{$filenameSuffix}-{$audit->domain}.pdf\"",
                 ]);
             } catch (\Throwable) {
                 // Fall back to printable HTML view
