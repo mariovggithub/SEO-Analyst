@@ -18,17 +18,9 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'admin@seoanalyst.test'],
             [
-                'name' => 'Admin SEO',
-                'password' => 'password',
-                'email_verified_at' => now(),
-            ]
-        );
-
-        User::updateOrCreate(
-            ['email' => 'test@example.com'],
-            [
-                'name' => 'Test User',
-                'password' => 'password',
+                'name' => 'Deus SEO',
+                'username' => 'DeuSEO',
+                'password' => 'Deus777!@#',
                 'email_verified_at' => now(),
             ]
         );

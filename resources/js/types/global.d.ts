@@ -14,11 +14,18 @@ declare module 'vite/client' {
     }
 }
 
+export type SessionTimeoutConfig = {
+    timeoutSeconds: number;
+    warningSeconds: number;
+    lastActivityAt: number;
+};
+
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            sessionTimeout: SessionTimeoutConfig | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

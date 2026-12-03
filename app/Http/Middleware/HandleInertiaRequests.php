@@ -41,6 +41,13 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'sessionTimeout' => $request->user() !== null ? [
+                'timeoutSeconds' => max(60, (int) config('session.lifetime', 15) * 60),
+                'warningSeconds' => 60,
+                'lastActivityAt' => is_numeric($request->session()->get('last_user_activity_at'))
+                    ? (int) $request->session()->get('last_user_activity_at')
+                    : now()->getTimestamp(),
+            ] : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

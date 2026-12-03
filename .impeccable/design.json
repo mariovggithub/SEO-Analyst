@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T15:09:30+07:00",
+  "title": "Design System: SEO Analyst",
+  "extensions": {
+    "colorMeta": {
+      "mineral-emerald": {
+        "role": "primary",
+        "displayName": "Mineral Emerald",
+        "canonical": "#0F5C4D",
+        "tonalRamp": ["#06221C", "#09352C", "#0B4A3E", "#0F5C4D", "#177A67", "#2BA18A", "#5EEAD4", "#CCFBF1"]
+      },
+      "obsidian-instrument": {
+        "role": "neutral",
+        "displayName": "Obsidian Instrument",
+        "canonical": "#0E221D",
+        "tonalRamp": ["#070C0B", "#0E221D", "#112721", "#18362E", "#22453C", "#456B60", "#8FAEA5", "#EDF3EF"]
+      },
+      "stone-canvas": {
+        "role": "neutral",
+        "displayName": "Stone Canvas",
+        "canonical": "#F5F6F3",
+        "tonalRamp": ["#111715", "#37433F", "#52605B", "#7A8883", "#B6C2BA", "#D4DBD6", "#ECEFE9", "#F5F6F3"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Left-panel operational thesis statement."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Primary credential gate heading."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Form instructions, helper text, and alert messages."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Tabular telemetry scores, timeout policies, and countdown timers."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "ledger-scan",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "6s hairline scan-rule traversal across telemetry rows (disabled under prefers-reduced-motion)."
+      }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Auth Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Full-width Mineral Emerald submit action on the credential form.",
+      "html": "<button class=\"ds-btn-primary\">Masuk ke Workspace</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 44px; padding: 0 16px; border-radius: 12px; border: none; background: #0F5C4D; color: #FFFFFF; font-family: Manrope, sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease; } .ds-btn-primary:hover { background: #0B4A3E; } .ds-btn-primary:focus-visible { outline: 3px solid rgba(15, 92, 77, 0.35); outline-offset: 1px; }"
+    },
+    {
+      "name": "Credential Input",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Hairline-bordered username or password field with emerald caret and focus ring.",
+      "html": "<input class=\"ds-input\" type=\"text\" placeholder=\"contoh: admin\" />",
+      "css": ".ds-input { width: 100%; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid #D4DBD6; background: #FFFFFF; color: #111715; caret-color: #0F5C4D; font-family: Manrope, sans-serif; font-size: 14px; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input:focus { outline: none; border-color: #0F5C4D; box-shadow: 0 0 0 3px rgba(15, 92, 77, 0.15); }"
+    },
+    {
+      "name": "Telemetry Ledger Row",
+      "kind": "custom",
+      "description": "Single audit capability row inside the dark obsidian telemetry preview.",
+      "html": "<div class=\"ds-ledger-row\"><div><div class=\"ds-ledger-title\">On-Page Structure</div><div class=\"ds-ledger-sub\">Heading tree, meta tags, canonical</div></div><span class=\"ds-ledger-metric\">94 / 100</span></div>",
+      "css": ".ds-ledger-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; background: #112721; border: 1px solid #22453C; border-radius: 12px; font-family: Manrope, sans-serif; } .ds-ledger-title { font-size: 14px; font-weight: 500; color: #F1F6F4; } .ds-ledger-sub { font-size: 12px; color: #90AEA5; margin-top: 2px; } .ds-ledger-metric { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 6px; border: 1px solid #2B6656; background: #153A30; color: #6EE7B7; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Editorial Crawl Instrument",
+    "overview": "SEO Analyst pairs a daylight stone-ivory operating surface with a deep mineral-obsidian telemetry rail. Built for internal SEO analysts evaluating competitor and prospect sites, the interface replaces ornamental SaaS chrome with hairline dividers, tabular measurement readouts, and direct operational clarity across light and dark ambient conditions.",
+    "keyCharacteristics": [
+      "Asymmetrical two-zone authentication architecture separating operational context from focused credential entry.",
+      "Zero decorative gradients, zero one-sided border accents, and zero eyebrow kickers above headings.",
+      "Strict separation between UI prose (Manrope) and tabular telemetry/countdown values (JetBrains Mono)."
+    ],
+    "rules": [
+      {
+        "name": "The Committed Field Rule",
+        "body": "Color commits at region scale (#0E221D instrument rail vs. #F5F6F3 credential canvas) rather than scattering accent pills across a grey backdrop.",
+        "section": "colors"
+      },
+      {
+        "name": "The Honest Mono Rule",
+        "body": "Monospace typography appears only on numeric telemetry, timers, and security tokens—never as decorative eyebrow labels.",
+        "section": "typography"
+      },
+      {
+        "name": "The Full-Border Rule",
+        "body": "Containers declare elevation once via a continuous 1px perimeter border; one-sided accent bars and ghost-card double shadows are omitted.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep tabular-nums on every countdown timer (00:59, 15:00) and telemetry metric (94 / 100).",
+      "Do pair every light-mode surface token with an explicit .dark counterpart.",
+      "Do let <h1> headings stand directly without eyebrow kickers above them."
+    ],
+    "donts": [
+      "Don't add eyebrow/kicker labels above headings, gradient text, or one-sided border stripes.",
+      "Don't reintroduce Laravel starter-kit logos, social/Google login buttons, Passkeys, or Remember Me toggles on the login gate.",
+      "Don't render untrusted HTML with v-html; rely on Vue template escaping."
+    ]
+  }
+}
